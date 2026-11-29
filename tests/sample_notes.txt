@@ -1,0 +1,16 @@
+Computer Networks - Lecture 5: The Transport Layer
+
+The transport layer provides logical communication between application processes running on different hosts. Transport layer protocols run in the end systems, not in network routers.
+
+TCP is a connection-oriented protocol that provides reliable, in-order delivery of a byte stream. TCP uses a three-way handshake to establish a connection before any data is sent. TCP also provides flow control and congestion control.
+
+UDP is a connectionless protocol that provides unreliable, best-effort delivery of datagrams. UDP has no handshake, so it has lower overhead than TCP. Applications such as DNS, streaming media and online games often use UDP.
+
+Multiplexing: the process of gathering data from multiple sockets and adding header information at the sender.
+Demultiplexing: the process of delivering received segments to the correct socket at the receiver.
+
+A port number is a 16-bit number that identifies a specific process on a host. Well-known port numbers range from 0 to 1023. For example, HTTP uses port number 80 and HTTPS uses port number 443.
+
+Congestion control prevents senders from overwhelming the network. TCP congestion control uses a congestion window that grows during slow start and shrinks when packet loss is detected. Flow control prevents a sender from overwhelming the receiver's buffer.
+
+The checksum field is used to detect errors in a transmitted segment. Both TCP and UDP include a checksum in their segment header.
