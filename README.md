@@ -1,27 +1,28 @@
 # AI Study Assistant
 
-Turn lecture notes into a complete study session: a **summary**, **key terms**,
-**flashcards**, and an **auto-graded quiz**, in one click.
+Paste in your class notes and get a summary, key terms, flashcards and a
+practice quiz back in a few seconds.
 
-The app uses **Claude** (Anthropic) when an API key is configured, and a
-built-in **offline engine** otherwise, so it always works, even without
-internet. If Claude fails mid-request, the app falls back to the offline
-engine automatically.
+If you have a Claude API key, the app uses Claude to write the study material.
+If you don't, it uses a simpler offline version I built in, so it works either
+way. And if Claude has a problem in the middle of a request, the app quietly
+switches to the offline version instead of crashing.
 
 ![Home page](docs/screenshots/01-home.png)
 
 ---
 
 ## Project Overview
-Students often re-read notes instead of using active recall (flashcards,
-practice questions), because making study aids by hand takes too long. This
-app automates that step. Paste your notes or upload a `.txt`/`.md` file and
-get study materials you can review right away. Every set is saved so you can
-come back to it.
+Most of us study by re-reading our notes over and over, even though quizzing
+yourself works a lot better. The problem is that making flashcards and practice
+questions by hand takes forever, so people skip it. This app does that part for
+you. You paste your notes (or upload a `.txt` / `.md` file), and you get
+something you can actually study with. Everything you make is saved, so you can
+come back to it before the exam.
 
-Built for the *AI-Assisted Software Development Project* using Claude across
-planning, design, coding, testing, debugging and documentation. See
-[`docs/ai-usage-log.md`](docs/ai-usage-log.md).
+I built this for the *AI-Assisted Software Development Project* and used Claude
+throughout: planning, coding, testing, fixing bugs and writing the docs. The
+details are in the [AI usage log](docs/ai-usage-log.md).
 
 | Document | Link |
 |----------|------|

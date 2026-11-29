@@ -7,9 +7,10 @@
 ## 1. Project Scope
 
 ### 1.1 Purpose
-The AI Study Assistant is a web application that turns a student's course
-material (lecture notes, textbook excerpts, slide text) into study aids:
-a summary, key terms, flashcards, and a self-grading multiple-choice quiz.
+The AI Study Assistant is a web app that takes your course material (lecture
+notes, textbook sections, slide text) and turns it into things you can study
+with: a summary, key terms, flashcards, and a multiple-choice quiz that grades
+itself.
 
 ### 1.2 In Scope
 - Pasting notes or uploading a `.txt` / `.md` file.

@@ -7,20 +7,19 @@
 ---
 
 ## 1. Problem Statement
-Students spend a large share of study time turning raw lecture notes into
-something they can actually review: summaries, flashcards and practice
-questions. Doing this by hand is slow, so many students skip it and just
-re-read notes, which is one of the least effective study methods. Students
-need a fast tool that converts their own course material into active-recall
-study aids.
+Turning lecture notes into flashcards and practice questions takes a lot of
+time, so most students don't bother. They just re-read their notes, which
+doesn't help much. Testing yourself is what actually makes things stick. I
+wanted a quick tool where you drop in your own notes and get study material
+back right away.
 
 ## 2. Project Objectives
-1. Build a working web app that turns notes into a summary, key terms, flashcards and a quiz in one click.
-2. Integrate a large language model (Claude) for high-quality output.
-3. Keep the app useful with no API key or no internet through an offline fallback engine.
-4. Follow software-engineering best practices: modular design, validation, error handling, tests.
-5. Use AI tools across the whole lifecycle and document it in an AI Usage Log.
-6. Use Git/GitHub with incremental, meaningful commits.
+1. Build a web app that turns notes into a summary, key terms, flashcards and a quiz with one click.
+2. Use Claude to make the study material as good as possible.
+3. Make sure the app still works without an API key or internet (offline backup).
+4. Write clean, organized code with input checks, error handling and tests.
+5. Use AI throughout the project and keep track of it in an AI usage log.
+6. Use Git and GitHub, committing in small steps as the project grows.
 
 ## 3. Functional Requirements (summary)
 Full list in [`requirements.md`](../requirements.md).

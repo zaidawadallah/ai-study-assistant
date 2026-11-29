@@ -3,9 +3,9 @@
 **AI tool:** Claude (Anthropic)
 **Student:** Zaid Awadallah
 
-Each entry records the prompt, what the AI produced, the refinements made
-after reviewing the output, and the final result in the codebase. Commit
-messages are listed so each entry can be traced in the Git history.
+Each entry shows what I asked, what the AI gave back, what I changed after
+looking at it, and how it ended up in the project. I listed the commit names
+so you can match each entry to the Git history.
 
 ---
 
@@ -166,9 +166,15 @@ messages are listed so each entry can be traced in the Git history.
 ---
 
 ## Reflection
-Claude sped up boilerplate (Flask setup, CSS, test scaffolding) the most.
-Its first drafts were not always correct: the offline engine's output needed
-two rounds of fixes after testing on real notes, and the storage layer had a
-connection leak that only showed up when warnings were enabled. Reviewing AI
-output, testing it against real input, and writing regression tests were
-necessary to get to working software.
+Claude saved me the most time on the repetitive setup work: the Flask
+structure, the CSS, and the basic test files. But it didn't get everything
+right the first time. When I ran the offline engine on my real networking
+notes, the output was rough. It turned the lecture title into a flashcard,
+picked verbs like "provides" as key terms, and repeated the same topic in the
+summary. It took two rounds of fixes to clean that up. There was also a
+database bug where connections were never closed, and I only caught it when
+Python warnings were turned on.
+
+My main takeaway is that AI is a fast way to get a first draft, but you still
+have to test it with real input and check what it gives you. Writing tests
+after each bug made sure the same problems didn't come back.
