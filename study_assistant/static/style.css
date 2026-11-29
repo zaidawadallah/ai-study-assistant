@@ -1,0 +1,132 @@
+/* AI Study Assistant styles */
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --text: #1d2433;
+  --muted: #6b7385;
+  --border: #e2e5ee;
+  --primary: #3d5afe;
+  --primary-dark: #2a41c9;
+  --success: #1b8a5a;
+  --warning: #b26a00;
+  --danger: #c62839;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(20, 30, 60, 0.08), 0 4px 16px rgba(20, 30, 60, 0.05);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: var(--primary); }
+.container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); font-weight: normal; }
+
+/* Header / footer */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); font-size: 1.1rem; }
+.brand-mark { color: var(--primary); }
+nav a { margin-left: 18px; text-decoration: none; color: var(--muted); font-weight: 500; }
+nav a:hover { color: var(--primary); }
+.site-footer { color: var(--muted); font-size: 0.85rem; padding: 32px 20px; text-align: center; }
+
+/* Layout pieces */
+.hero { padding: 32px 0 12px; }
+.hero h1 { margin: 0 0 8px; font-size: 1.9rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+.empty { text-align: center; }
+
+/* Badges & alerts */
+.engine-badge { display: inline-block; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.engine-claude { background: #ece9ff; color: #4b33c9; }
+.engine-local { background: #e8f4ee; color: var(--success); }
+.alert { padding: 12px 16px; border-radius: 8px; margin: 16px 0; font-weight: 500; }
+.alert-success { background: #e8f4ee; color: var(--success); }
+.alert-warning { background: #fff4e0; color: var(--warning); }
+
+/* Forms */
+.field { margin-bottom: 18px; flex: 1; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; background: #fbfcff;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.hint { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.hint.over { color: var(--danger); }
+.error { color: var(--danger); margin: 6px 0 0; font-size: 0.9rem; font-weight: 500; }
+
+/* Buttons */
+.button {
+  display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+}
+.button:hover { border-color: var(--primary); }
+.button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.button.primary:hover { background: var(--primary-dark); }
+.button.danger { color: var(--danger); }
+.button:disabled { opacity: 0.6; cursor: wait; }
+.link { background: none; border: 0; color: var(--primary); cursor: pointer; font: inherit; padding: 0; }
+.link.danger { color: var(--danger); }
+
+/* Study set page */
+.set-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 24px; flex-wrap: wrap; }
+.set-header h1 { margin: 0; }
+.actions { display: flex; gap: 8px; }
+.tabs { display: flex; gap: 4px; margin: 20px 0 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tab { background: none; border: 0; padding: 10px 16px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.panel { display: none; }
+.panel.active { display: block; }
+.summary { font-size: 1.05rem; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { background: #eef1ff; color: var(--primary-dark); padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+.source { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; margin: 0; }
+
+/* Flashcards */
+.flashcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.flashcard {
+  position: relative; height: 180px; border: 0; padding: 0; background: none; cursor: pointer;
+  perspective: 900px; font: inherit; text-align: left;
+}
+.face {
+  position: absolute; inset: 0; padding: 18px; border-radius: var(--radius); border: 1px solid var(--border);
+  backface-visibility: hidden; transition: transform 0.45s ease; overflow: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.front { background: var(--surface); }
+.back { background: #eef1ff; transform: rotateY(180deg); }
+.flashcard.flipped .front { transform: rotateY(180deg); }
+.flashcard.flipped .back { transform: rotateY(360deg); }
+.label { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Quiz */
+.question { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 16px; }
+.question legend { font-weight: 600; padding: 0 6px; }
+.option { font-weight: normal; display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.option:hover { background: #f3f5fc; }
+.option.correct { background: #e8f4ee; color: var(--success); font-weight: 600; }
+.option.incorrect { background: #fdecee; color: var(--danger); }
+.explanation { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+.quiz-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.score { font-weight: 700; font-size: 1.1rem; margin: 0; }
+
+/* History table */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; padding: 0; overflow: hidden; }
+.table th, .table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+.table th { background: #f3f5fc; font-size: 0.85rem; color: var(--muted); }
+.table tr:last-child td { border-bottom: 0; }
+.set-list { padding-left: 20px; }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 1.5rem; }
+  .table th:nth-child(3), .table td:nth-child(3), .table th:nth-child(4), .table td:nth-child(4) { display: none; }
+}
