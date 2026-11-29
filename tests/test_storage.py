@@ -49,3 +49,15 @@ def test_creates_missing_directory(tmp_path):
     path = tmp_path / "nested" / "dir" / "db.sqlite"
     StudySetRepository(str(path))
     assert path.exists()
+
+
+def test_connections_are_closed(tmp_path, recwarn):
+    import gc
+    import warnings
+
+    warnings.simplefilter("always", ResourceWarning)
+    repo = StudySetRepository(str(tmp_path / "db.sqlite"))
+    repo.save(sample_set(), "src")
+    repo.list_recent()
+    gc.collect()
+    assert not [w for w in recwarn if issubclass(w.category, ResourceWarning)]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -55,13 +56,29 @@ class StudySetRepository:
         with self._connect() as connection:
             connection.executescript(SCHEMA)
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
+        """Yield a connection, commit on success, roll back on error, then close.
+
+        ``with sqlite3.connect(...)`` only commits; it does NOT close the
+        connection, which leaks file handles. This helper does both.
+        """
         if self._memory_connection is not None:
             connection = self._memory_connection
+            close_after = False
         else:
             connection = sqlite3.connect(self.database_path)
+            close_after = True
         connection.row_factory = sqlite3.Row
-        return connection
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            if close_after:
+                connection.close()
 
     def save(self, study_set: StudySet, source_text: str) -> int:
         """Insert a study set and return its new id."""
