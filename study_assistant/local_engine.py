@@ -17,7 +17,7 @@ import random
 import re
 
 from .models import Flashcard, QuizQuestion, StudySet
-from .text_utils import extract_key_terms, split_sentences, tokenize, word_frequencies
+from .text_utils import content_words, extract_key_terms, split_sentences, tokenize, word_frequencies
 
 MIN_SENTENCE_WORDS = 5
 MAX_SUMMARY_SENTENCES = 5
@@ -91,15 +91,15 @@ class LocalEngine:
             for i, sentence in enumerate(candidates):
                 if i in chosen:
                     continue
-                words = set(tokenize(sentence))
+                words = set(content_words(sentence))
                 overlap = len(words & covered) / max(len(words), 1)
-                value = score(sentence) * (1 - 0.7 * overlap)
+                value = score(sentence) * (1 - overlap) ** 2
                 if i == 0:
-                    value *= 1.2  # The opening sentence usually introduces the topic.
+                    value *= 1.5  # The opening sentence usually introduces the topic.
                 if value > best_score:
                     best_index, best_score = i, value
             chosen.append(best_index)
-            covered |= set(tokenize(candidates[best_index]))
+            covered |= set(content_words(candidates[best_index]))
         return " ".join(candidates[i] for i in sorted(chosen))
 
     # -------------------------------------------------------------- flashcards
