@@ -11,7 +11,7 @@ so you can match each entry to the Git history.
 
 ## Entry 1 — Choosing the project and writing requirements
 **Prompt:**
-> Here is my AI-Assisted Software Development Project assignment. Suggest a practical app from the example list that can run without paid services, and write a `requirements.md` with functional requirements, non-functional requirements, assumptions and scope.
+> I have this project for class (attached). I want to pick something from the example list that I can build without paying for anything. Which one makes sense? Then write me a requirements.md with functional and non-functional requirements, assumptions and scope.
 
 **AI response:** Recommended the *Student Study Assistant* (summary, flashcards, quiz from notes) with Claude as the AI and a rule-based offline engine as a backup so the app works with no API key. Produced a requirements document with 14 functional requirements, 9 non-functional requirements, scope and assumptions.
 
@@ -23,7 +23,7 @@ so you can match each entry to the Git history.
 
 ## Entry 2 — Project plan and architecture
 **Prompt:**
-> Create a project planning document with problem statement, objectives, features, software design, tech stack and an 8-week timeline. Use a layered architecture in Flask.
+> Now help me make the project planning doc. I need the problem statement, objectives, features, software design, tech stack and a timeline. I'm using Flask, and I want the code split into layers so it's not one giant file.
 
 **AI response:** Drafted the plan with a layered design (presentation → routes → validation/service/storage → engines → text utilities), a module table, the SQLite schema and a main request flow.
 
@@ -35,7 +35,7 @@ so you can match each entry to the Git history.
 
 ## Entry 3 — Data models and configuration
 **Prompt:**
-> Write Python dataclasses for Flashcard, QuizQuestion and StudySet with JSON serialization, plus a Config class that reads settings from environment variables.
+> Make me the data classes for a flashcard, a quiz question and the whole study set, and they need to save as JSON. Also a config file that reads the API key and other settings from environment variables, not hardcoded.
 
 **AI response:** Dataclasses with `payload()`, `to_dict()` and `from_payload()`, and a `Config` class loading `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, database path and secret key, with optional `.env` support.
 
@@ -47,7 +47,7 @@ so you can match each entry to the Git history.
 
 ## Entry 4 — Text-processing utilities
 **Prompt:**
-> Write dependency-free helpers to split notes into sentences (handle bullet points and line breaks), tokenize, remove stop words, and extract key terms including two-word phrases.
+> I need some text helpers that don't use any extra libraries. Split notes into sentences (my notes have bullet points and line breaks), break text into words, drop words like "the" and "is", and find the key terms, including two-word ones like "congestion control".
 
 **AI response:** `split_sentences`, `tokenize`, `content_words`, `word_frequencies` and `extract_key_terms`, which scores words by frequency and gives repeated bigrams a bonus.
 
@@ -59,7 +59,7 @@ so you can match each entry to the Git history.
 
 ## Entry 5 — Offline generation engine
 **Prompt:**
-> Build an offline engine: extractive summary, flashcards from definition sentences ("X is…", "X: …"), and fill-in-the-blank multiple-choice questions using other key terms as distractors. Make it deterministic with a seed for testing.
+> Build the offline engine. Summary from the most important sentences, flashcards from lines like "X is..." or "X: ...", and fill-in-the-blank multiple choice where the wrong answers are other key terms from the notes. Use a seed so I get the same output every time when testing.
 
 **AI response:** `LocalEngine` with `summarize`, `make_flashcards` and `make_quiz`, using regex definition patterns and a seeded `random.Random`.
 
@@ -71,7 +71,7 @@ so you can match each entry to the Git history.
 
 ## Entry 6 — Debugging poor offline output
 **Prompt:**
-> I ran the engine on my notes. Problems: the title line "Computer Networks - Lecture 5" became a flashcard, key terms include verbs like "provides" and "control prevents", "TCP" shows as "tcp", and the summary repeats the same topic three times. Fix these.
+> Ran it on my networking notes and the output has problems. The title "Computer Networks - Lecture 5" turned into a flashcard, the key terms have verbs like "provides" and "control prevents", TCP shows up as "tcp", and the summary says the same thing about congestion control three times. Can you fix these?
 
 **AI response:** (1) `is_heading()` to skip short lines without ending punctuation; (2) a `GENERIC_WORDS` filter for common verbs; (3) `_original_casing()` to restore the most common written form; (4) greedy summary selection with a redundancy penalty; (5) lowercasing leading articles ("What is a port number?").
 
@@ -83,7 +83,7 @@ so you can match each entry to the Git history.
 
 ## Entry 7 — Claude API integration and prompt design
 **Prompt:**
-> Write a ClaudeEngine that sends the notes to Claude and gets back JSON (summary, key_terms, flashcards, quiz). Validate everything, because the model might return code fences, extra text, wrong option counts or bad indexes.
+> Now hook it up to Claude. Send the notes and get back JSON with the summary, key terms, flashcards and quiz. Check everything that comes back, because it might wrap it in code blocks, add extra text, or give the wrong number of options.
 
 **AI response:** System + user prompt asking for a strict JSON shape; `parse_json_response()` that handles fences/preambles; `build_study_set()` that drops malformed items; a `ClaudeEngineError` for any failure. Allows injecting a fake client for tests.
 
@@ -95,7 +95,7 @@ so you can match each entry to the Git history.
 
 ## Entry 8 — Fallback service
 **Prompt:**
-> Create a service that uses Claude if a key is set, otherwise the offline engine, and falls back to offline with a user-visible notice if Claude fails.
+> Make it use Claude if there's an API key and the offline engine if not. And if Claude fails for any reason, switch to offline and show a message so the user knows.
 
 **AI response:** `StudyService` with `from_config()`, `active_engine_name` and `generate(prefer="auto"|"local")`.
 
@@ -107,7 +107,7 @@ so you can match each entry to the Git history.
 
 ## Entry 9 — Input validation and storage
 **Prompt:**
-> Write validation for the form/API (text length, title, counts, engine) that collects errors per field instead of raising, plus upload validation for .txt/.md. Then a SQLite repository to save, list, get and delete study sets.
+> Write the input checks for the form and the API: notes length, title, number of cards/questions, engine choice. Show the errors next to the right field instead of crashing. Only allow .txt and .md uploads. Then make the SQLite part to save, list, open and delete study sets.
 
 **AI response:** `validate_generation_input()` returning a `GenerationRequest` with an `errors` dict, `read_uploaded_text()` with UTF-8/cp1252 decoding, and `StudySetRepository`.
 
@@ -119,7 +119,7 @@ so you can match each entry to the Git history.
 
 ## Entry 10 — Flask routes, templates and front end
 **Prompt:**
-> Build the Flask app: app factory, blueprint with home, generate, view, history, delete, JSON export, `/api/generate`, `/health`, and friendly error pages (JSON for API routes). Then templates and CSS with tabs, flip-card flashcards and a quiz graded in the browser.
+> Put the Flask app together: home page, generate, view a set, history, delete, download as JSON, an /api/generate endpoint and /health. Errors should show a nice page (JSON for API routes). Then the HTML/CSS/JS with tabs, flip cards and a quiz that grades itself in the browser.
 
 **AI response:** `create_app()`, `routes.py` with all routes and error handlers, five Jinja templates, `style.css` and `app.js` (character counter, tabs, flip cards, quiz scoring, delete confirmation).
 
@@ -131,7 +131,7 @@ so you can match each entry to the Git history.
 
 ## Entry 11 — Writing the test suite
 **Prompt:**
-> Write pytest tests for every module. Mock Claude so tests run offline. Cover validation edge cases, XSS escaping, uploads, API errors and fallback.
+> Write pytest tests for everything. Fake the Claude part so the tests don't need internet. Cover the weird inputs, script tags in the title, uploads, API errors and the fallback.
 
 **AI response:** 73 tests across 7 files, with a fake Anthropic client and a stub engine.
 
@@ -143,7 +143,7 @@ so you can match each entry to the Git history.
 
 ## Entry 12 — Fixing a resource leak
 **Prompt:**
-> Python shows ResourceWarning: unclosed database. Why, and how do I fix it?
+> I'm getting "ResourceWarning: unclosed database" in Python. What's causing it and how do I fix it?
 
 **AI response:** `with sqlite3.connect(...)` commits the transaction but does not close the connection. Replaced it with a `_connect()` context manager that commits/rolls back and always closes, and added a regression test.
 
@@ -155,7 +155,7 @@ so you can match each entry to the Git history.
 
 ## Entry 13 — Documentation and screenshots
 **Prompt:**
-> Write the README (overview, features, installation, usage, screenshots, technologies, future enhancements) and take screenshots of each screen, including mobile.
+> Write the README (overview, features, install steps, how to use it, screenshots, technologies, future ideas) and take screenshots of every page, including what it looks like on a phone.
 
 **AI response:** README with install steps for Windows/macOS/Linux, usage guide, API example and structure; automated screenshots with Playwright.
 
