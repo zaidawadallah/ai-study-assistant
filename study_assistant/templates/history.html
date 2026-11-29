@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My study sets · AI Study Assistant{% endblock %}
+{% block content %}
+<h1>My study sets</h1>
+{% if sets %}
+  <table class="table card">
+    <thead><tr><th>Title</th><th>Engine</th><th>Cards</th><th>Questions</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+      {% for item in sets %}
+        <tr>
+          <td><a href="{{ url_for('main.view_set', study_set_id=item.id) }}">{{ item.title }}</a></td>
+          <td><span class="engine-badge engine-{{ item.engine }}">{{ item.engine }}</span></td>
+          <td>{{ item.study_set.flashcards|length }}</td>
+          <td>{{ item.study_set.quiz|length }}</td>
+          <td class="muted">{{ item.created_display }}</td>
+          <td>
+            <form method="post" action="{{ url_for('main.delete_set', study_set_id=item.id) }}" data-confirm="Delete '{{ item.title }}'?">
+              <button class="link danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="card empty">
+    <p>No study sets yet.</p>
+    <a class="button primary" href="{{ url_for('main.index') }}">Create your first one</a>
+  </div>
+{% endif %}
+{% endblock %}

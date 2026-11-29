@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ study_set.title }} · AI Study Assistant{% endblock %}
+{% block content %}
+<div class="set-header">
+  <div>
+    <h1>{{ study_set.title }}</h1>
+    <p class="muted">Created {{ stored.created_display }} ·
+      <span class="engine-badge engine-{{ study_set.engine }}">{{ 'Claude AI' if study_set.engine == 'claude' else 'Offline engine' }}</span></p>
+  </div>
+  <div class="actions">
+    <a class="button" href="{{ url_for('main.export_set', study_set_id=stored.id) }}">Download JSON</a>
+    <form method="post" action="{{ url_for('main.delete_set', study_set_id=stored.id) }}" data-confirm="Delete this study set?">
+      <button class="button danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="summary" role="tab">Summary</button>
+  <button class="tab" data-tab="flashcards" role="tab">Flashcards ({{ study_set.flashcards|length }})</button>
+  <button class="tab" data-tab="quiz" role="tab">Quiz ({{ study_set.quiz|length }})</button>
+  <button class="tab" data-tab="source" role="tab">Original notes</button>
+</nav>
+
+<section class="panel card active" id="panel-summary">
+  <h2>Summary</h2>
+  <p class="summary">{{ study_set.summary or 'No summary could be generated.' }}</p>
+  {% if study_set.key_terms %}
+    <h3>Key terms</h3>
+    <ul class="chips">{% for term in study_set.key_terms %}<li>{{ term }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="panel card" id="panel-flashcards">
+  {% if study_set.flashcards %}
+    <p class="muted">Click a card to flip it.</p>
+    <div class="flashcards">
+      {% for card in study_set.flashcards %}
+        <button class="flashcard" type="button" aria-label="Flashcard {{ loop.index }}">
+          <span class="face front"><span class="label">Q{{ loop.index }}</span>{{ card.front }}</span>
+          <span class="face back"><span class="label">Answer</span>{{ card.back }}</span>
+        </button>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No flashcards could be generated from these notes. Try adding more definitions.</p>
+  {% endif %}
+</section>
+
+<section class="panel card" id="panel-quiz">
+  {% if study_set.quiz %}
+    <form id="quiz-form">
+      {% for q in study_set.quiz %}
+        {% set qi = loop.index0 %}
+        <fieldset class="question" data-answer="{{ q.answer_index }}">
+          <legend>{{ loop.index }}. {{ q.question }}</legend>
+          {% for option in q.options %}
+            <label class="option">
+              <input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}"> {{ option }}
+            </label>
+          {% endfor %}
+          {% if q.explanation %}<p class="explanation" hidden>{{ q.explanation }}</p>{% endif %}
+        </fieldset>
+      {% endfor %}
+      <div class="quiz-actions">
+        <button class="button primary" type="submit">Check answers</button>
+        <button class="button" type="reset" id="quiz-reset">Try again</button>
+        <p class="score" id="quiz-score" aria-live="polite"></p>
+      </div>
+    </form>
+  {% else %}
+    <p>Not enough material for a quiz. Try longer notes with more key terms.</p>
+  {% endif %}
+</section>
+
+<section class="panel card" id="panel-source">
+  <pre class="source">{{ stored.source_text }}</pre>
+</section>
+{% endblock %}

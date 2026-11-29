@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Turn your notes into a study session</h1>
+  <p>Paste lecture notes or upload a text file. You'll get a summary, key terms,
+     flashcards and a practice quiz.</p>
+  <p class="engine-badge engine-{{ engine_name }}">
+    {% if engine_name == 'claude' %}Claude AI connected{% else %}Offline engine (no API key set){% endif %}
+  </p>
+</section>
+
+<form class="card form" method="post" action="{{ url_for('main.generate') }}" enctype="multipart/form-data" id="generate-form" novalidate>
+  <div class="field">
+    <label for="title">Title <span class="muted">(optional)</span></label>
+    <input id="title" name="title" type="text" maxlength="{{ limits.MAX_TITLE_CHARS }}"
+           value="{{ form.get('title', '') }}" placeholder="e.g. Networks — Transport Layer">
+    {% if errors.title %}<p class="error">{{ errors.title }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="text">Your notes</label>
+    <textarea id="text" name="text" rows="12" maxlength="{{ limits.MAX_TEXT_CHARS }}"
+              data-min="{{ limits.MIN_TEXT_CHARS }}"
+              placeholder="Paste at least {{ limits.MIN_TEXT_CHARS }} characters of notes here...">{{ form.get('text', '') }}</textarea>
+    <p class="hint"><span id="char-count">0</span> / {{ "{:,}".format(limits.MAX_TEXT_CHARS) }} characters</p>
+    {% if errors.text %}<p class="error">{{ errors.text }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="notes_file">…or upload a file <span class="muted">(.txt or .md, up to 200 KB)</span></label>
+    <input id="notes_file" name="notes_file" type="file" accept=".txt,.md,text/plain,text/markdown">
+    {% if errors.notes_file %}<p class="error">{{ errors.notes_file }}</p>{% endif %}
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="num_flashcards">Flashcards</label>
+      <input id="num_flashcards" name="num_flashcards" type="number"
+             min="{{ limits.FLASHCARD_RANGE[0] }}" max="{{ limits.FLASHCARD_RANGE[1] }}"
+             value="{{ form.get('num_flashcards', limits.DEFAULT_FLASHCARDS) }}">
+      {% if errors.num_flashcards %}<p class="error">{{ errors.num_flashcards }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="num_questions">Quiz questions</label>
+      <input id="num_questions" name="num_questions" type="number"
+             min="{{ limits.QUESTION_RANGE[0] }}" max="{{ limits.QUESTION_RANGE[1] }}"
+             value="{{ form.get('num_questions', limits.DEFAULT_QUESTIONS) }}">
+      {% if errors.num_questions %}<p class="error">{{ errors.num_questions }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="engine">Engine</label>
+      <select id="engine" name="engine">
+        <option value="auto" {% if form.get('engine', 'auto') == 'auto' %}selected{% endif %}>Best available</option>
+        <option value="local" {% if form.get('engine') == 'local' %}selected{% endif %}>Offline only</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="button primary" type="submit" id="generate-button">Generate study set</button>
+</form>
+
+{% if recent %}
+<section class="recent">
+  <h2>Recent study sets</h2>
+  <ul class="set-list">
+    {% for item in recent %}
+      <li><a href="{{ url_for('main.view_set', study_set_id=item.id) }}">{{ item.title }}</a>
+          <span class="muted">· {{ item.created_display }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
