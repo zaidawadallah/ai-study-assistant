@@ -21,6 +21,17 @@ STOP_WORDS = frozenset(
     """.split()
 )
 
+# Common verbs/filler that score high on frequency but make poor "key terms".
+GENERIC_WORDS = frozenset(
+    """
+    provide provides provided prevent prevents prevented include includes included
+    make makes made run runs sent send sends get gets give gives take takes grow
+    grows shrink shrinks detect detects detected allow allows allowed need needs
+    help helps show shows lecture chapter section notes page important based
+    different specific various another every first second new
+    """.split()
+)
+
 # Splits after ., ! or ? followed by whitespace and an uppercase letter/digit/quote.
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9'\-]*")
@@ -32,16 +43,24 @@ def normalize_whitespace(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def split_sentences(text: str) -> list[str]:
+def is_heading(line: str) -> bool:
+    """Guess whether a line is a heading (short, no ending punctuation)."""
+    line = line.strip()
+    return bool(line) and line[-1] not in ".!?" and len(line.split()) <= 10
+
+
+def split_sentences(text: str, skip_headings: bool = True) -> list[str]:
     """Split text into sentences.
 
     Each non-empty line is treated as its own block first, so bullet points and
-    headings in notes don't get merged into one huge sentence.
+    headings in notes don't get merged into one huge sentence. Headings such as
+    "Lecture 5: The Transport Layer" are skipped by default because they are
+    titles, not facts.
     """
     sentences: list[str] = []
     for line in text.splitlines():
         line = _BULLET.sub("", line).strip()
-        if not line:
+        if not line or (skip_headings and is_heading(line)):
             continue
         for part in _SENTENCE_BOUNDARY.split(line):
             part = normalize_whitespace(part)
@@ -57,7 +76,7 @@ def tokenize(text: str) -> list[str]:
 
 def content_words(text: str) -> list[str]:
     """Tokens with stop words and very short words removed."""
-    return [w for w in tokenize(text) if w not in STOP_WORDS and len(w) > 2]
+    return [w for w in tokenize(text) if w not in STOP_WORDS and w not in GENERIC_WORDS and len(w) > 2]
 
 
 def word_frequencies(text: str) -> Counter:
@@ -86,6 +105,8 @@ def extract_key_terms(text: str, limit: int = 10) -> list[str]:
         for first, second in zip(words, words[1:]):
             if first in STOP_WORDS or second in STOP_WORDS:
                 continue
+            if first in GENERIC_WORDS or second in GENERIC_WORDS:
+                continue
             if len(first) <= 2 or len(second) <= 2:
                 continue
             scores[f"{first} {second}"] += 1
@@ -108,4 +129,15 @@ def extract_key_terms(text: str, limit: int = 10) -> list[str]:
         selected.append(term)
         if len(selected) >= limit:
             break
-    return selected
+    return [_original_casing(text, term) for term in selected]
+
+
+def _original_casing(text: str, term: str) -> str:
+    """Return the term as it is most often written in the text (e.g. "TCP")."""
+    pattern = re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE)
+    forms = Counter(match.group(0) for match in pattern.finditer(text))
+    if not forms:
+        return term
+    # Prefer the most common form; break ties in favour of lowercase so a word
+    # that is capitalised only at the start of a sentence stays lowercase.
+    return max(forms.items(), key=lambda item: (item[1], item[0].islower()))[0]

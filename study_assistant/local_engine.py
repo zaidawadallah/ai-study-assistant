@@ -21,6 +21,8 @@ from .text_utils import extract_key_terms, split_sentences, tokenize, word_frequ
 
 MIN_SENTENCE_WORDS = 5
 MAX_SUMMARY_SENTENCES = 5
+# Example sentences support a point but rarely belong in a summary.
+_EXAMPLE_PREFIXES = ("for example", "for instance", "e.g.", "such as")
 
 # "Term is/are/refers to/means definition"
 _DEFINITION_VERB = re.compile(
@@ -58,7 +60,10 @@ class LocalEngine:
     # ----------------------------------------------------------------- summary
     def summarize(self, sentences: list[str], text: str) -> str:
         """Pick the highest-scoring sentences and keep them in original order."""
-        candidates = [s for s in sentences if len(s.split()) >= MIN_SENTENCE_WORDS]
+        candidates = [
+            s for s in sentences
+            if len(s.split()) >= MIN_SENTENCE_WORDS and not s.lower().startswith(_EXAMPLE_PREFIXES)
+        ]
         if not candidates:
             candidates = sentences
         if not candidates:
@@ -75,9 +80,27 @@ class LocalEngine:
             # Normalise by length so long sentences don't always win.
             return total / (len(words) ** 0.5)
 
-        count = min(MAX_SUMMARY_SENTENCES, max(3, len(candidates) // 5))
-        best = sorted(range(len(candidates)), key=lambda i: score(candidates[i]), reverse=True)[:count]
-        return " ".join(candidates[i] for i in sorted(best))
+        count = min(MAX_SUMMARY_SENTENCES, max(3, len(candidates) // 5), len(candidates))
+
+        # Greedy selection with a redundancy penalty: once a sentence is chosen,
+        # its words count less, so the summary covers more distinct topics.
+        chosen: list[int] = []
+        covered: set[str] = set()
+        while len(chosen) < count:
+            best_index, best_score = -1, -1.0
+            for i, sentence in enumerate(candidates):
+                if i in chosen:
+                    continue
+                words = set(tokenize(sentence))
+                overlap = len(words & covered) / max(len(words), 1)
+                value = score(sentence) * (1 - 0.7 * overlap)
+                if i == 0:
+                    value *= 1.2  # The opening sentence usually introduces the topic.
+                if value > best_score:
+                    best_index, best_score = i, value
+            chosen.append(best_index)
+            covered |= set(tokenize(candidates[best_index]))
+        return " ".join(candidates[i] for i in sorted(chosen))
 
     # -------------------------------------------------------------- flashcards
     def make_flashcards(self, sentences: list[str], key_terms: list[str], limit: int) -> list[Flashcard]:
@@ -120,6 +143,10 @@ class LocalEngine:
                     return None
                 if len(term.split()) > 6:
                     return None
+                # "A port number" -> "a port number" so the card reads naturally.
+                first, _, rest = term.partition(" ")
+                if first.lower() in {"a", "an", "the"} and rest:
+                    term = f"{first.lower()} {rest}"
                 return term, definition[0].upper() + definition[1:] + "."
         return None
 
@@ -152,7 +179,11 @@ class LocalEngine:
         return questions
 
     def _pick_distractors(self, term: str, key_terms: list[str]) -> list[str]:
-        others = [t for t in key_terms if t != term and t not in term and term not in t]
+        lowered = term.lower()
+        others = [
+            t for t in key_terms
+            if t.lower() != lowered and t.lower() not in lowered and lowered not in t.lower()
+        ]
         self._random.shuffle(others)
         return others[:3]
 
