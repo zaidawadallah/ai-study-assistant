@@ -55,6 +55,8 @@ def test_connections_are_closed(tmp_path, recwarn):
     import gc
     import warnings
 
+    gc.collect()  # Clear objects left over from earlier tests first.
+    recwarn.clear()
     warnings.simplefilter("always", ResourceWarning)
     repo = StudySetRepository(str(tmp_path / "db.sqlite"))
     repo.save(sample_set(), "src")
